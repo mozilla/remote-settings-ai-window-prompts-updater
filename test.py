@@ -186,6 +186,30 @@ def test_collect_prompts_and_params_multiple_versions(temp_prompts_dir):
     assert "chat--claude-3-5--v2" in ids
 
 
+LIFECYCLE_TOML = """\
+deprecated_on = 2026-06-02
+reason = "Replaced"
+replaced_by = ""
+last_firefox = 152
+"""
+
+
+def test_collect_prompts_and_params_skips_lifecycle_file(temp_prompts_dir):
+    # Deprecated features carry a lifecycle.toml next to their v<major> dirs.
+    (temp_prompts_dir / "chat" / "lifecycle.toml").write_text(LIFECYCLE_TOML)
+
+    records = collect_prompts_and_params(temp_prompts_dir)
+
+    assert [r["id"] for r in records] == ["chat--claude-3-5--v1"]
+
+
+def test_collect_prompts_and_params_rejects_other_files_in_feature(temp_prompts_dir):
+    (temp_prompts_dir / "chat" / "notes.txt").write_text("stray")
+
+    with pytest.raises(ValueError, match="unexpected file in feature folder"):
+        collect_prompts_and_params(temp_prompts_dir)
+
+
 # Tests for fetch_current_prompts function
 @pytest.fixture
 def temp_v2_prompts_dir():
@@ -457,6 +481,14 @@ def test_collect_v2_records_normalizes_dots_in_model_name(temp_v2_prompts_dir):
     records = collect_v2_records(temp_v2_prompts_dir / "prompts_v2")
     rec = next(r for r in records if r.get("model") == "gemini-2.5-flash-lite")
     assert rec["id"] == "chat--model-details--gemini-2-5-flash-lite--v1"
+
+
+def test_collect_v2_records_skips_lifecycle_file(temp_v2_prompts_dir):
+    v2_dir = temp_v2_prompts_dir / "prompts_v2"
+    before = collect_v2_records(v2_dir)
+    (v2_dir / "features" / "browser-context" / "lifecycle.toml").write_text(LIFECYCLE_TOML)
+
+    assert collect_v2_records(v2_dir) == before
 
 
 def test_collect_v2_records_no_v2_dir():
