@@ -84,7 +84,7 @@ $ read -s PASSWD
 $ AUTHORIZATION=fxrelay-publisher:$PASSWD ENVIRONMENT=prod GIT_TOKEN=$GIT_TOKEN python script.py
 ```
 
-### Deploy ###
+## Deploy
 
 If you need to update the updater, note that merely merging a change into the main branch will not automatically update the updater build. To update the main container, you need to cut a new release. To do this:
 
