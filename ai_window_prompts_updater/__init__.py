@@ -40,6 +40,7 @@ GIT_TOKEN = os.getenv("GIT_TOKEN")
 BUCKET = "main-workspace"
 AI_WINDOW_PROMPTS_COLLECTION = "ai-window-prompts"
 PROMPTS_REPO = "https://github.com/Firefox-AI/ai-window-remote-settings-prompts.git"
+LIFECYCLE_FILENAME = "lifecycle.toml"
 
 
 def clone_repo(branch):
@@ -124,6 +125,15 @@ def collect_prompts_and_params(prompts_dir):
     items = []
     for feature_dir in prompts_dir.iterdir():
         for major_version_dir in feature_dir.iterdir():
+            if not major_version_dir.is_dir():
+                # A deprecated feature carries a lifecycle.toml next to its
+                # v<major> dirs; it holds no records.
+                if major_version_dir.name == LIFECYCLE_FILENAME:
+                    continue
+                raise ValueError(
+                    f"{major_version_dir}: unexpected file in feature folder; only "
+                    f"v<major> directories and {LIFECYCLE_FILENAME} are allowed"
+                )
             for f in major_version_dir.iterdir():
                 if f.suffix == ".md":
                     continue
