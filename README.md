@@ -83,3 +83,18 @@ $ AUTHORIZATION=$BEARER SERVER="https://remote-settings.mozilla.org/v1" GIT_TOKE
 $ read -s PASSWD
 $ AUTHORIZATION=fxrelay-publisher:$PASSWD ENVIRONMENT=prod GIT_TOKEN=$GIT_TOKEN python script.py
 ```
+
+### Deploy ###
+
+If you need to update the updater, note that merely merging a change into the main branch will not automatically update the updater build. To update the main container, you need to cut a new release. To do this:
+
+- click on "Releases" (look on the right side of the main screen)
+- click on "Draft new release"
+- click "Select tag", then "Create new tag". Enter your new tag name. We've been using v{major}.{minor}.{subversion} (although what these refer to is not well-defined)
+- create a title for the release
+- add some description of what your update does
+- select (or rather leave the default selection) release label as "Latest"
+- click Publish release
+
+This should cause the containers to be rebuilt with your update. 
+
